@@ -1,5 +1,17 @@
 import { useState, useEffect, useRef } from 'react'
 import './App.css'
+import { TLink } from './Transition'
+import noirLogoUrl from './noir/logo'
+
+/* FARQLY NOIR logo next to the brand name (public/images/noir/logo.png).
+   If the file is missing, a small "NOIR" word is shown instead. */
+function NavNoirLogo() {
+  const [failed, setFailed] = useState(false)
+  if (failed) return <span className="nav-noir-word">NOIR</span>
+  return (
+    <img src={noirLogoUrl} alt="FARQLY NOIR" className="nav-noir-img" onError={() => setFailed(true)} />
+  )
+}
 
 /* ─── constants ─── */
 const WA_LINK  = 'https://wa.me/994558566147'
@@ -64,7 +76,12 @@ function Navbar({ activeSection }: { activeSection: number }) {
 
   return (
     <nav className={`navbar ${solid ? 'navbar--solid' : ''}`}>
-      <button className="nav-brand" onClick={() => go('s1')}>FARQLY</button>
+      <div className="nav-left">
+        <button className="nav-brand" onClick={() => go('s1')}>FARQLY</button>
+        <TLink to="/noir" label="FARQLY NOIR" className="nav-noir" aria-label="FARQLY NOIR — saatlar">
+          <NavNoirLogo />
+        </TLink>
+      </div>
 
       <ul className={`nav-links ${menuOpen ? 'open' : ''}`}>
         <li><button onClick={() => go('s3')}>Kolleksiya</button></li>
@@ -352,6 +369,7 @@ function S5Footer() {
           <button onClick={() => go('s3')}>Kolleksiya</button>
           <button onClick={() => go('s2')}>Nihani Üzük</button>
           <button onClick={() => go('s4')}>Haqqımızda</button>
+          <TLink to="/noir" label="FARQLY NOIR">FARQLY NOIR · Saatlar</TLink>
         </nav>
 
         <div className="s5-contact">
@@ -382,7 +400,9 @@ function S5Footer() {
    APP ROOT
 ══════════════════════════════════════════ */
 export default function App() {
-  const [entered,  setEntered]  = useState(false)
+  const [entered,  setEntered]  = useState(() => {
+    try { return sessionStorage.getItem('farqly-entered') === '1' } catch { return false }
+  })
   const [exiting,  setExiting]  = useState(false)
   const [activeS,  setActiveS]  = useState(0)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -407,6 +427,7 @@ export default function App() {
   }, [entered])
 
   const handleEnter = () => {
+    try { sessionStorage.setItem('farqly-entered', '1') } catch { /* private mode */ }
     setExiting(true)
     setTimeout(() => setEntered(true), 700)
   }
